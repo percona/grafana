@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { config } from '@grafana/runtime';
+import { appEvents } from 'app/core/app_events';
 import { buildInitialState, updateNavIndex } from 'app/core/reducers/navModel';
 import { fetchSettingsAction } from 'app/percona/shared/core/reducers';
 import { fetchUserDetailsAction, setAuthorized } from 'app/percona/shared/core/reducers/user/user';
@@ -8,12 +9,12 @@ import { getPerconaSettings, getUpdatesInfo } from 'app/percona/shared/core/sele
 import { useAppDispatch } from 'app/store/store';
 import { useSelector } from 'app/types/store';
 
+import { SettingsUpdatedEvent } from '../../core/events';
 import { fetchHighAvailabilityStatus } from '../../core/reducers/highAvailability/highAvailability';
 import { checkUpdatesAction } from '../../core/reducers/updates';
 import { logger } from '../../helpers/logger';
 import { isPmmAdmin } from '../../helpers/permissions';
 import { isPmmNavEnabled } from '../../helpers/plugin';
-import { SettingsUpdatedEvent } from '../../core/events';
 
 import { PerconaBootstrapperProps } from './PerconaBootstrapper.types';
 import {
@@ -33,7 +34,6 @@ import {
   getPmmSettingsPage,
 } from './PerconaNavigation/PerconaNavigation.utils';
 import PerconaUpdateVersion from './PerconaUpdateVersion/PerconaUpdateVersion';
-import { appEvents } from 'app/core/app_events';
 // This component is only responsible for populating the store with Percona's settings initially
 export const PerconaBootstrapper = ({ onReady }: PerconaBootstrapperProps) => {
   const dispatch = useAppDispatch();
@@ -124,7 +124,8 @@ export const PerconaBootstrapper = ({ onReady }: PerconaBootstrapperProps) => {
 
       if (isPmmAdmin(user)) {
         if (settings?.updatesEnabled) {
-          await dispatch(checkUpdatesAction());
+          // not awaited, so a slow check without Internet access can't hold up the app; see PMM-15364
+          dispatch(checkUpdatesAction());
         }
       }
 
