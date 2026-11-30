@@ -4,7 +4,6 @@ import { Provider } from 'react-redux';
 import { OrgRole } from '@grafana/data';
 import { config } from '@grafana/runtime';
 import { SettingsService } from 'app/percona/settings/Settings.service';
-import { AdvisorsService } from 'app/percona/shared/services/advisors/Advisors.service';
 import { HighAvailabilityService } from 'app/percona/shared/services/highAvailability/HighAvailability.service';
 import { UpdatesService } from 'app/percona/shared/services/updates';
 import { UserService } from 'app/percona/shared/services/user/User.service';
@@ -43,7 +42,6 @@ describe('PerconaBootstrapper', () => {
       orgRole: OrgRole.Admin,
     };
     await mockSettings(true);
-    jest.spyOn(AdvisorsService, 'list').mockResolvedValue({ advisors: [] });
     jest.spyOn(UserService, 'getUserDetails').mockResolvedValue({ user_id: 1 });
     jest.spyOn(HighAvailabilityService, 'getStatus').mockResolvedValue({ status: 'Disabled' });
   });
