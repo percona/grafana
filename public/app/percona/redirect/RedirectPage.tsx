@@ -5,11 +5,11 @@ import { PageLayoutType } from '@grafana/data';
 import { Page } from 'app/core/components/Page/Page';
 
 const RedirectPage = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
-    window.location.replace('/pmm-ui' + pathname);
-  }, [pathname]);
+    window.location.replace('/pmm-ui' + pathname + search);
+  }, [pathname, search]);
 
   return (
     <Page navId="home" layout={PageLayoutType.Canvas}>

@@ -532,19 +532,13 @@ export function getAppRoutes(): RouteDescriptor[] {
     {
       path: '/alerting/new-from-template',
       component: SafeDynamicImport(
-        () =>
-          import(
-            /* webpackChunkName: "IntegratedAlertingNewFromTemplate" */ 'app/percona/integrated-alerting/components/AlertRuleFromTemplate/AlertRuleFromTemplate'
-          )
+        () => import(/* webpackChunkName: "RedirectPage" */ 'app/percona/redirect/RedirectPage')
       ),
     },
     {
       path: '/alerting/alert-rule-templates',
       component: SafeDynamicImport(
-        () =>
-          import(
-            /* webpackChunkName: "IntegratedAlertingTemplates" */ 'app/percona/integrated-alerting/components/AlertRuleTemplate/AlertRuleTemplate'
-          )
+        () => import(/* webpackChunkName: "RedirectPage" */ 'app/percona/redirect/RedirectPage')
       ),
     },
     {
