@@ -9,8 +9,10 @@ import {
 import { locationUtil } from '@grafana/data';
 import { config } from '@grafana/runtime';
 import { useAddStarMutation, useRemoveStarMutation, useListStarsQuery } from 'app/api/clients/collections/v1alpha1';
+import { appEvents } from 'app/core/app_events';
 import { setStarred } from 'app/core/reducers/navBarTree';
 import { contextSrv } from 'app/core/services/context_srv';
+import { DashboardStarsChangedEvent } from 'app/percona/shared/core/events';
 import { dispatch } from 'app/store/store';
 
 type StarItemArgs = {
@@ -40,6 +42,8 @@ export const useStarItem = (group: string, kind: string) => {
       }
 
       updateStarred({ id, title }, newStarredState);
+      // @PERCONA
+      appEvents.publish(new DashboardStarsChangedEvent());
     };
   }
 
@@ -51,6 +55,8 @@ export const useStarItem = (group: string, kind: string) => {
     }
 
     updateStarred({ id, title }, newStarredState);
+    // @PERCONA
+    appEvents.publish(new DashboardStarsChangedEvent());
   };
 };
 

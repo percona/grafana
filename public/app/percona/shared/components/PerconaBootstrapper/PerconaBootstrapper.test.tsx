@@ -1,9 +1,13 @@
 import { render, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
+import { generatedAPI as collectionsAPI } from '@grafana/api-clients/rtkq/collections/v1alpha1';
+import { generatedAPI as legacyUserAPI } from '@grafana/api-clients/rtkq/legacy/user';
 import { OrgRole } from '@grafana/data';
 import { config } from '@grafana/runtime';
+import { appEvents } from 'app/core/app_events';
 import { SettingsService } from 'app/percona/settings/Settings.service';
+import { RefreshDashboardStarsEvent } from 'app/percona/shared/core/events';
 import { HighAvailabilityService } from 'app/percona/shared/services/highAvailability/HighAvailability.service';
 import { UpdatesService } from 'app/percona/shared/services/updates';
 import { UserService } from 'app/percona/shared/services/user/User.service';
@@ -18,8 +22,7 @@ const originalUser = config.bootData.user;
 describe('PerconaBootstrapper', () => {
   const onReady = jest.fn();
 
-  const setup = () => {
-    const store = configureStore();
+  const setup = (store = configureStore()) => {
     render(
       <Provider store={store}>
         <PerconaBootstrapper onReady={onReady} />
@@ -78,5 +81,18 @@ describe('PerconaBootstrapper', () => {
 
     await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(store.getState().percona.updates.isLoading).toBe(false));
+  });
+
+  it('reloads the dashboard stars when the PMM UI unstars one', async () => {
+    jest.spyOn(UpdatesService, 'getCurrentVersion').mockReturnValue(new Promise(() => {}));
+    const store = configureStore();
+    const dispatch = jest.spyOn(store, 'dispatch');
+
+    setup(store);
+    await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
+    appEvents.publish(new RefreshDashboardStarsEvent());
+
+    expect(dispatch).toHaveBeenCalledWith(legacyUserAPI.util.invalidateTags(['dashboardStars']));
+    expect(dispatch).toHaveBeenCalledWith(collectionsAPI.util.invalidateTags(['Stars']));
   });
 });

@@ -5,6 +5,7 @@ import { Dashboard } from '@grafana/schema';
 import { appEvents } from 'app/core/app_events';
 import { getBackendSrv } from 'app/core/services/backend_srv';
 import { getDashboardAPI } from 'app/features/dashboard/api/dashboard_api';
+import { DashboardStarsChangedEvent } from 'app/percona/shared/core/events';
 import { DashboardMeta } from 'app/types/dashboard';
 
 import { RemovePanelEvent } from '../../../types/events';
@@ -94,6 +95,8 @@ export class DashboardSrv {
         : t('notifications.unstarred-dashboard', 'Dashboard unstarred');
 
       appEvents.emit(AppEvents.alertSuccess, [message]);
+      // @PERCONA
+      appEvents.publish(new DashboardStarsChangedEvent());
 
       return newIsStarred;
     });

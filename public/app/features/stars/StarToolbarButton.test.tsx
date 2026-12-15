@@ -5,7 +5,9 @@ import { selectors } from '@grafana/e2e-selectors';
 import { config, setBackendSrv } from '@grafana/runtime';
 import { setupMockServer } from '@grafana/test-utils/server';
 import { getFolderFixtures } from '@grafana/test-utils/unstable';
+import { appEvents } from 'app/core/app_events';
 import { backendSrv } from 'app/core/services/backend_srv';
+import { DashboardStarsChangedEvent } from 'app/percona/shared/core/events';
 import { useSelector } from 'app/types/store';
 
 import { StarToolbarButton } from './StarToolbarButton';
@@ -99,6 +101,17 @@ describe('StarToolbarButton', () => {
 
       expect(navItem).toBeInTheDocument();
       expect(navItem).toHaveAttribute('href', `/foo/bar/d/${itemToStar.uid}`);
+    });
+
+    // @PERCONA
+    it('publishes DashboardStarsChangedEvent once the star is saved', async () => {
+      const publish = jest.spyOn(appEvents, 'publish');
+      const { user } = setup(itemToStar);
+
+      await user.click(await findStarButton(itemToStar.title, false));
+
+      await waitFor(() => expect(publish).toHaveBeenCalledWith(expect.any(DashboardStarsChangedEvent)));
+      publish.mockRestore();
     });
 
     it('removes a nav menu item', async () => {

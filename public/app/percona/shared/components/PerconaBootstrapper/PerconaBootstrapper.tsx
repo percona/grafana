@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { generatedAPI as collectionsAPI } from '@grafana/api-clients/rtkq/collections/v1alpha1';
+import { generatedAPI as legacyUserAPI } from '@grafana/api-clients/rtkq/legacy/user';
 import { config } from '@grafana/runtime';
 import { appEvents } from 'app/core/app_events';
 import { buildInitialState, updateNavIndex } from 'app/core/reducers/navModel';
@@ -9,7 +11,7 @@ import { getPerconaSettings, getUpdatesInfo } from 'app/percona/shared/core/sele
 import { useAppDispatch } from 'app/store/store';
 import { useSelector } from 'app/types/store';
 
-import { SettingsUpdatedEvent } from '../../core/events';
+import { RefreshDashboardStarsEvent, SettingsUpdatedEvent } from '../../core/events';
 import { fetchHighAvailabilityStatus } from '../../core/reducers/highAvailability/highAvailability';
 import { checkUpdatesAction } from '../../core/reducers/updates';
 import { logger } from '../../helpers/logger';
@@ -101,6 +103,10 @@ export const PerconaBootstrapper = ({ onReady }: PerconaBootstrapperProps) => {
   useEffect(() => {
     const setupSubscriptions = async () => {
       appEvents.subscribe(SettingsUpdatedEvent, () => dispatch(fetchSettingsAction()));
+      appEvents.subscribe(RefreshDashboardStarsEvent, () => {
+        dispatch(legacyUserAPI.util.invalidateTags(['dashboardStars']));
+        dispatch(collectionsAPI.util.invalidateTags(['Stars']));
+      });
     };
 
     const getSettings = async () => {
