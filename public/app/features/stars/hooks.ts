@@ -9,8 +9,10 @@ import {
 import { locationUtil } from '@grafana/data';
 import { config } from '@grafana/runtime';
 import { useAddStarMutation, useRemoveStarMutation, useListStarsQuery } from 'app/api/clients/collections/v1alpha1';
+import { appEvents } from 'app/core/app_events';
 import { setStarred } from 'app/core/reducers/navBarTree';
 import { contextSrv } from 'app/core/services/context_srv';
+import { DashboardStarsChangedEvent } from 'app/percona/shared/core/events';
 import { dispatch } from 'app/store/store';
 
 type StarItemArgs = {
@@ -33,24 +35,28 @@ export const useStarItem = (group: string, kind: string) => {
     return async ({ id, title }: StarItemArgs, newStarredState: boolean) => {
       const name = `user-${contextSrv.user.uid}`;
       const mutationArgs = { id, name, group, kind };
-      if (newStarredState) {
-        await addStar(mutationArgs);
-      } else {
-        await removeStar(mutationArgs);
-      }
+      // @PERCONA
+      const result = newStarredState ? await addStar(mutationArgs) : await removeStar(mutationArgs);
 
       updateStarred({ id, title }, newStarredState);
+      // @PERCONA
+      if (!result.error) {
+        appEvents.publish(new DashboardStarsChangedEvent());
+      }
     };
   }
 
   return async ({ id, title }: StarItemArgs, newStarredState: boolean) => {
-    if (newStarredState) {
-      await addStarLegacy({ dashboardUid: id });
-    } else {
-      await removeStarLegacy({ dashboardUid: id });
-    }
+    // @PERCONA
+    const result = newStarredState
+      ? await addStarLegacy({ dashboardUid: id })
+      : await removeStarLegacy({ dashboardUid: id });
 
     updateStarred({ id, title }, newStarredState);
+    // @PERCONA
+    if (!result.error) {
+      appEvents.publish(new DashboardStarsChangedEvent());
+    }
   };
 };
 
