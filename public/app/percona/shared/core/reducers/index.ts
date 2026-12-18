@@ -16,7 +16,6 @@ import perconaBackupLocations from './backups/backupLocations';
 import highAvailabilityReducer from './highAvailability/highAvailability';
 import navigationReducer from './navigation';
 import nodesReducer from './nodes';
-import pmmDumpsReducers from './pmmDump/pmmDump';
 import rolesReducers from './roles/roles';
 import servicesReducer from './services';
 import updatesReducers from './updates';
@@ -115,15 +114,7 @@ export const updateSettingsAction = createAsyncThunk(
 
 export const fetchTemplatesAction = createAsyncThunk(
   'percona/fetchTemplates',
-  async (): Promise<TemplatesList> =>
-    withSerializedError(
-      AlertRuleTemplateService.list({
-        page_params: {
-          index: 0,
-          page_size: 100,
-        },
-      })
-    )
+  async (): Promise<TemplatesList> => withSerializedError(AlertRuleTemplateService.list({}))
 );
 
 const settingsReducer = createAsyncSlice('settings', fetchSettingsAction, initialSettingsState).reducer;
@@ -143,7 +134,6 @@ export default {
     backupLocations: perconaBackupLocations,
     roles: rolesReducers,
     users: usersReducers,
-    pmmDumps: pmmDumpsReducers,
     updates: updatesReducers,
     highAvailability: highAvailabilityReducer,
   }),
