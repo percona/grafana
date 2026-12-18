@@ -11,7 +11,7 @@ import { getPerconaSettings, getUpdatesInfo } from 'app/percona/shared/core/sele
 import { useAppDispatch } from 'app/store/store';
 import { useSelector } from 'app/types/store';
 
-import { RefreshDashboardStarsEvent, SettingsUpdatedEvent } from '../../core/events';
+import { DashboardStarsRefreshEvent, SettingsUpdatedEvent } from '../../core/events';
 import { fetchHighAvailabilityStatus } from '../../core/reducers/highAvailability/highAvailability';
 import { checkUpdatesAction } from '../../core/reducers/updates';
 import { logger } from '../../helpers/logger';
@@ -103,7 +103,7 @@ export const PerconaBootstrapper = ({ onReady }: PerconaBootstrapperProps) => {
   useEffect(() => {
     const setupSubscriptions = async () => {
       appEvents.subscribe(SettingsUpdatedEvent, () => dispatch(fetchSettingsAction()));
-      appEvents.subscribe(RefreshDashboardStarsEvent, () => {
+      appEvents.subscribe(DashboardStarsRefreshEvent, () => {
         dispatch(legacyUserAPI.util.invalidateTags(['dashboardStars']));
         dispatch(collectionsAPI.util.invalidateTags(['Stars']));
       });

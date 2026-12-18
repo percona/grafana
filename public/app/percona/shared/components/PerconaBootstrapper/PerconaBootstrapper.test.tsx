@@ -7,7 +7,7 @@ import { OrgRole } from '@grafana/data';
 import { config } from '@grafana/runtime';
 import { appEvents } from 'app/core/app_events';
 import { SettingsService } from 'app/percona/settings/Settings.service';
-import { RefreshDashboardStarsEvent } from 'app/percona/shared/core/events';
+import { DashboardStarsRefreshEvent } from 'app/percona/shared/core/events';
 import { HighAvailabilityService } from 'app/percona/shared/services/highAvailability/HighAvailability.service';
 import { UpdatesService } from 'app/percona/shared/services/updates';
 import { UserService } from 'app/percona/shared/services/user/User.service';
@@ -90,7 +90,7 @@ describe('PerconaBootstrapper', () => {
 
     setup(store);
     await waitFor(() => expect(onReady).toHaveBeenCalledTimes(1));
-    appEvents.publish(new RefreshDashboardStarsEvent());
+    appEvents.publish(new DashboardStarsRefreshEvent());
 
     expect(dispatch).toHaveBeenCalledWith(legacyUserAPI.util.invalidateTags(['dashboardStars']));
     expect(dispatch).toHaveBeenCalledWith(collectionsAPI.util.invalidateTags(['Stars']));
